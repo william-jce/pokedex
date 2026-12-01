@@ -56,7 +56,7 @@ func main() {
 			callback:    commandPokedex,
 		},
 	}
-	interval := 5 * time.Second
+	interval := 10 * time.Minute
 	cache := pokecache.NewCache(interval)
 	client := pokeapi.NewClient(10*time.Second, cache)
 	c := config{PokeapiClient: client, Pokedex: make(map[string]pokeapi.PokemonRes)}
