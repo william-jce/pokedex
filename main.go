@@ -63,7 +63,14 @@ func main() {
 
 	for {
 		fmt.Print("Pokedex > ")
-		scanner.Scan()
+		if !scanner.Scan() {
+			fmt.Println()
+			if err := scanner.Err(); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			return
+		}
 		cleanedInput := cleanInput(scanner.Text())
 
 		if len(cleanedInput) == 0 {
