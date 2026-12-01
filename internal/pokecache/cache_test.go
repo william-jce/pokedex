@@ -41,7 +41,7 @@ func TestAddGet(t *testing.T) {
 
 func TestReapLoop(t *testing.T) {
 	const baseTime = 5 * time.Millisecond
-	const waitTime = baseTime + 5*time.Millisecond
+	const waitTime = 4 * baseTime
 	cache := NewCache(baseTime)
 	cache.Add("https://example.com", []byte("testdata"))
 
@@ -57,5 +57,21 @@ func TestReapLoop(t *testing.T) {
 	if ok {
 		t.Errorf("expected to not find key")
 		return
+	}
+}
+
+func TestReap(t *testing.T) {
+	const interval = time.Minute
+	cache := NewCache(interval)
+	cache.Add("https://example.com", []byte("testdata"))
+
+	cache.reap(time.Now().Add(interval / 2))
+	if _, ok := cache.Get("https://example.com"); !ok {
+		t.Errorf("expected entry younger than interval to be kept")
+	}
+
+	cache.reap(time.Now().Add(2 * interval))
+	if _, ok := cache.Get("https://example.com"); ok {
+		t.Errorf("expected entry older than interval to be removed")
 	}
 }

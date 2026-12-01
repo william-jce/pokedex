@@ -39,13 +39,18 @@ func (c *Cache) Get(key string) ([]byte, bool) {
 
 func (c *Cache) reapLoop() {
 	ticker := time.NewTicker(c.interval)
+	defer ticker.Stop()
 	for range ticker.C {
-		for entry := range c.cacheEntries {
-			if time.Since(c.cacheEntries[entry].createdAt) > c.interval {
-				c.mu.Lock()
-				delete(c.cacheEntries, entry)
-				c.mu.Unlock()
-			}
+		c.reap(time.Now())
+	}
+}
+
+func (c *Cache) reap(now time.Time) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for key, entry := range c.cacheEntries {
+		if now.Sub(entry.createdAt) > c.interval {
+			delete(c.cacheEntries, key)
 		}
 	}
 }
