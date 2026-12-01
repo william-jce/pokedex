@@ -1,42 +1,11 @@
 package pokeapi
 
-import (
-	"encoding/json"
-	"fmt"
-	"io"
-	"net/http"
-)
+import "fmt"
 
 func (c Client) GetAreaPokemon(locationAreaName string) (AreaPokemonRes, error) {
-	var areaPokemon AreaPokemonRes
-	baseURL := "https://pokeapi.co/api/v2/location-area/"
-	fullURL := baseURL + locationAreaName
-
-	if entry, ok := c.Cache.Get(fullURL); ok {
-		if err := json.Unmarshal(entry, &areaPokemon); err != nil {
-			return AreaPokemonRes{}, err
-		}
-		return areaPokemon, nil
-	}
-
-	res, err := http.Get(fullURL)
+	area, err := fetch[AreaPokemonRes](c, baseURL+"/location-area/"+locationAreaName)
 	if err != nil {
-		return AreaPokemonRes{}, err
+		return AreaPokemonRes{}, fmt.Errorf("location area %q: %w", locationAreaName, err)
 	}
-	defer res.Body.Close()
-
-	data, err := io.ReadAll(res.Body)
-	if err != nil {
-		return AreaPokemonRes{}, err
-	}
-	if res.StatusCode > 299 {
-		return AreaPokemonRes{}, fmt.Errorf("response failed with status code %d", res.StatusCode)
-	}
-	c.Cache.Add(fullURL, data)
-
-	if err := json.Unmarshal(data, &areaPokemon); err != nil {
-		return AreaPokemonRes{}, err
-	}
-
-	return areaPokemon, nil
+	return area, nil
 }
