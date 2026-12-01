@@ -16,7 +16,7 @@ func commandInspect(c *config, args ...string) error {
 		return fmt.Errorf("Pokemon has not been caught")
 	}
 
-	fmt.Printf("Name: %s\n", pokemonName)
+	fmt.Printf("Name: %s\n", pokemon.Name)
 	fmt.Printf("Height: %d\n", pokemon.Height)
 	fmt.Printf("Weight: %d\n", pokemon.Weight)
 	fmt.Println("Stats:")
